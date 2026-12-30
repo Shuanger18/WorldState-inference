@@ -1,0 +1,13 @@
+WorldState
+
+WorldState is licensed under the Apache License,
+Version 2.0. See LICENSE for the full license text.
+
+----------------------------------------------------------------
+Upstream Project: NVlabs/Sana (SANA-WM)
+Source: https://github.com/NVlabs/Sana
+Copyright: 2024 Nvidia
+License: Apache-2.0
+License Text: https://github.com/NVlabs/Sana/blob/main/LICENSE
+Use in WorldState: WorldState is derived from the SANA-WM codebase.
+----------------------------------------------------------------
