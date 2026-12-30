@@ -8,7 +8,7 @@ white_house 为白色住宅，living_room 为客厅，dining_room 为餐厅，po
 
 复跑使用 B4 和双向 VAE，开启 Refiner。采样器 chunk_flow_euler，60 步，CFG 5，flow_shift 8，seed 42，num_frame_per_block 3。需要另备推理环境和模型权重。
 
-B4 SHA-256 `8e593a05b50dc7472b88a7643c50f08207bbd62fbc18af0a87d5d2b3ac6818ac`
+B4 SHA-256 `fe459aca905d3881431aa8bc031d1c01c4e893fa64198c831bed3063aa07ab17`
 
 VAE SHA-256 `107cc359e3c4bce18c53d98686f4b3fe10c4207b6665d89b38b0741270514bfb`
 

@@ -88,8 +88,11 @@ def main():
     if args.demo:
         with args.weights.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        if digest != "8e593a05b50dc7472b88a7643c50f08207bbd62fbc18af0a87d5d2b3ac6818ac":
-            parser.error("Demo requires the original B4 weights. Check --weights")
+        if digest not in {
+            "fe459aca905d3881431aa8bc031d1c01c4e893fa64198c831bed3063aa07ab17",
+            "8e593a05b50dc7472b88a7643c50f08207bbd62fbc18af0a87d5d2b3ac6818ac",
+        }:
+            parser.error("Demo requires a verified B4 checkpoint. Check --weights")
     if args.refiner_root and not (args.refiner_root / "text_encoder").is_dir():
         parser.error("Check --refiner-root and its text_encoder/ subdirectory")
 
