@@ -319,7 +319,7 @@ def main():
     p.add_argument("--rank", type=int, default=0)
     p.add_argument("--shards", type=int, default=1)
     p.add_argument("--runtime-root", default="../compatible-runtime")
-    p.add_argument("--weights", default="../worldstate_weights/B4.safetensors")
+    p.add_argument("--weights", default="../worldstate_weights/worldstate.safetensors")
     p.add_argument("--vae-root", default="models/SANA-WM_bidirectional")
     p.add_argument("--refiner-root", default="models/SANA-WM_bidirectional/refiner")
     args = p.parse_args()

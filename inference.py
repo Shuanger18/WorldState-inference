@@ -15,7 +15,7 @@ def main():
     parser.add_argument("--prompt", help="Text description for the video")
     parser.add_argument("--output", type=Path, help="Output MP4 path")
     parser.add_argument("--runtime-root", type=Path, default=Path("../compatible-runtime"))
-    parser.add_argument("--weights", type=Path, default=Path("../worldstate_weights/B4.safetensors"),
+    parser.add_argument("--weights", type=Path, default=Path("../worldstate_weights/worldstate.safetensors"),
                         help="WorldState safetensors file")
     parser.add_argument("--config", type=Path, default=Path("native/cc_config_local.yaml"))
     parser.add_argument("--demo", help="Scene ID from scene_inputs/manifest.json")
@@ -92,7 +92,7 @@ def main():
             "fe459aca905d3881431aa8bc031d1c01c4e893fa64198c831bed3063aa07ab17",
             "8e593a05b50dc7472b88a7643c50f08207bbd62fbc18af0a87d5d2b3ac6818ac",
         }:
-            parser.error("Demo requires a verified B4 checkpoint. Check --weights")
+            parser.error("Demo requires a verified WorldState checkpoint. Check --weights")
     if args.refiner_root and not (args.refiner_root / "text_encoder").is_dir():
         parser.error("Check --refiner-root and its text_encoder/ subdirectory")
 

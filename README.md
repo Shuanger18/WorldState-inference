@@ -4,39 +4,47 @@
   <a href="https://arxiv.org/abs/2612.34122">Paper</a> · <a href="https://ieen0.github.io/World-state/">Project Page</a>
 </p>
 
-## 快速检查输入
+## Check the demo inputs
 
 ```bash
 python -m pip install numpy pillow
 python inference.py --demo white_house --check-inputs
 ```
 
-## 1. 选择示例
+## 1. Choose a demo
 
-每条 `--demo` 命令都会自动加载对应的 PNG、TXT 和 NPZ，并启用 Refiner。以下帧数和时长来自原始演示成片。所有示例均为 1280×704、16 fps。命令在完成第 2 节配置后从项目根目录执行。
+Each demo loads a first frame, an English prompt, and a camera trajectory from [scene_inputs](scene_inputs/) and runs the Refiner. Complete [setup](#2-set-up-the-runtime-and-weights) before running the generation commands from the repository root.
 
-| 场景 | 运行命令 | 轨迹总帧 N | MP4 帧数 | 时长 |
+All six videos use **1280 × 704** resolution at **16 fps**. The frame counts and durations below match the original demos.
+
+| Scene | Command | Camera poses | Output frames | Duration |
 |---|---|---:|---:|---:|
-| 白色住宅 | `python inference.py --demo white_house` | 353 | 352 | 22 秒 |
-| 客厅 | `python inference.py --demo living_room` | 465 | 464 | 29 秒 |
-| 餐厅 | `python inference.py --demo dining_room` | 481 | 480 | 30 秒 |
-| 泳池别墅 | `python inference.py --demo pool_villa` | 465 | 464 | 29 秒 |
-| 冰川湖 | `python inference.py --demo glacial_lake` | 529 | 528 | 33 秒 |
-| 瀑布 | `python inference.py --demo waterfall` | 561 | 560 | 35 秒 |
+| White House | `python inference.py --demo white_house` | 353 | 352 | 22 s |
+| Living Room | `python inference.py --demo living_room` | 465 | 464 | 29 s |
+| Dining Room | `python inference.py --demo dining_room` | 481 | 480 | 30 s |
+| Pool Villa | `python inference.py --demo pool_villa` | 465 | 464 | 29 s |
+| Glacial Lake | `python inference.py --demo glacial_lake` | 529 | 528 | 33 s |
+| Waterfall | `python inference.py --demo waterfall` | 561 | 560 | 35 s |
 
-程序从 NPZ 读取 N，传入 `GenerationParams.num_frames`，并和 [manifest.json](scene_inputs/manifest.json) 的 `total_frames` 核对。第 0 帧是条件图。Refiner 去掉这一帧，输出第 1 至 N−1 帧。以白色住宅为例，轨迹有 353 个位姿，成片为 352 ÷ 16 = 22 秒。无需手动减一或补到 961 帧。
+The script reads the number of poses N from the NPZ file and checks it against `total_frames` in [manifest.json](scene_inputs/manifest.json). The Refiner removes the conditioning frame at index 0. For White House, 353 poses yield 352 frames, or 22 seconds. The script handles the frame count automatically.
 
-## 2. 准备环境和权重
+## 2. Set up the runtime and weights
 
-在 Linux 和 NVIDIA GPU 环境运行。参考环境为 Python 3.11.15、PyTorch 2.9.1、CUDA 12.8。原始演示在单卡可用显存超过 70 GiB 时启动，最低显存需求未测定。
+The reference environment used Linux, Python 3.11.15, PyTorch 2.9.1, and CUDA 12.8. The original demos ran on a single NVIDIA GPU with over 70 GiB of free memory at startup. The minimum VRAM requirement has not been measured.
 
-1. 准备与 [SANA-WM](https://github.com/NVlabs/Sana) Stage-1 兼容的推理环境，按其版本安装 PyTorch、Triton、FLA 及 CUDA 扩展。将包含 `inference_video_scripts/` 和 `diffusion/` 的源码目录放到 `../compatible-runtime`。需提供 `sana_gdn_blocks_triton`、`fused_cam_gdn`，以及 `inference_video_scripts.wm.inference_sana_wm` 或 `inference_video_scripts.inference_sana_wm` 下的 `SanaWMPipeline`、`RefinerSettings`、`GenerationParams`、`resize_and_center_crop`、`transform_intrinsics_for_crop`。仅安装下方 Python 包无法替代该运行时。
-2. 将完整 B4 权重保存为 `../worldstate_weights/B4.safetensors`。
-3. 从 [SANA-WM_bidirectional](https://huggingface.co/Efficient-Large-Model/SANA-WM_bidirectional) 准备完整的 `vae/` 和 `refiner/`，保留 Refiner 自带的 `text_encoder/`。另备主模型使用的 [Gemma 2 2B IT](https://huggingface.co/Efficient-Large-Model/gemma-2-2b-it)，按模型许可下载。以下命令使用支持 `SANA_GEMMA_PATH` 的运行时，其他版本请在运行时中指定相同目录。
+1. Install a [SANA-WM](https://github.com/NVlabs/Sana) Stage-1 compatible runtime with matching versions of PyTorch, Triton, FLA, and the CUDA extensions. Place the source tree containing `inference_video_scripts/` and `diffusion/` in `../compatible-runtime`.
+2. Save the full WorldState checkpoint as `../worldstate_weights/worldstate.safetensors`.
+3. Download the complete `vae/` and `refiner/` directories from [SANA-WM_bidirectional](https://huggingface.co/Efficient-Large-Model/SANA-WM_bidirectional). Keep the Refiner's own `text_encoder/` directory.
+4. Download [Gemma 2 2B IT](https://huggingface.co/Efficient-Large-Model/gemma-2-2b-it) for the main model under its license terms. If your runtime does not support `SANA_GEMMA_PATH`, configure the same path in the runtime.
+
+The runtime must provide `sana_gdn_blocks_triton` and `fused_cam_gdn`. It must also expose `SanaWMPipeline`, `RefinerSettings`, `GenerationParams`, `resize_and_center_crop`, and `transform_intrinsics_for_crop` through either `inference_video_scripts.wm.inference_sana_wm` or `inference_video_scripts.inference_sana_wm`.
+
+### Expected paths
 
 ```text
 ../compatible-runtime/inference_video_scripts/
-../worldstate_weights/B4.safetensors
+../compatible-runtime/diffusion/
+../worldstate_weights/worldstate.safetensors
 ./inference.py
 ./native/cc_config_local.yaml
 ./models/gemma-2-2b-it/
@@ -45,7 +53,7 @@ python inference.py --demo white_house --check-inputs
 ./scene_inputs/manifest.json
 ```
 
-在项目根目录执行，换终端后重新设置环境变量。
+Install the additional Python packages in the runtime environment. Repeat the export commands in each new shell.
 
 ```bash
 python -m pip install numpy pillow pyrallis imageio imageio-ffmpeg safetensors
@@ -55,28 +63,28 @@ export SANA_USE_LIGER=0 SANA_USE_FLEX_ATTENTION=0 SANA_USE_FLEX_ATTENTION_CHUNK=
 export GDN_DISABLE_COMPILE=1 DISABLE_XFORMERS=1 SANA_GDN2_TORCH_CAM_PREP=1
 ```
 
-## 3. 跑一个示例
+## 3. Run one demo
 
 ```bash
-# 只检查输入，CPU 即可，依赖 numpy 和 pillow
+# Validate the inputs on CPU with NumPy and Pillow
 python inference.py --demo white_house --check-inputs
 
-# 完整生成，默认输出 outputs/white_house.mp4
+# Generate outputs/white_house.mp4
 python inference.py --demo white_house
 ```
 
-路径不同时可以显式指定。VAE 参数指向含有 `vae/` 的父目录，Refiner 参数指向含有 `text_encoder/` 的目录。
+To override the defaults, use the flags below. Point `--vae-root` to the parent of `vae/` and `--refiner-root` to the directory containing `text_encoder/`.
 
 ```bash
 python inference.py --demo white_house \
   --runtime-root ../compatible-runtime \
-  --weights ../worldstate_weights/B4.safetensors \
+  --weights ../worldstate_weights/worldstate.safetensors \
   --vae-root ./models/SANA-WM_bidirectional \
   --refiner-root ./models/SANA-WM_bidirectional/refiner \
   --output outputs/white_house.mp4
 ```
 
-## 4. 在同一张卡上依次生成六个示例
+## 4. Run all six demos on one GPU
 
 ```bash
 for scene in white_house living_room dining_room pool_villa glacial_lake waterfall; do
@@ -84,11 +92,13 @@ for scene in white_house living_room dining_room pool_villa glacial_lake waterfa
 done
 ```
 
-每个进程单独加载模型，保存到 `outputs/<场景名>.mp4`。重复执行会覆盖同名文件。采样器为 `chunk_flow_euler`，60 步，CFG 5，flow shift 8，seed 42，每块 3 个 latent 帧。Refiner 使用 sink size 1、seed 42、KV 最大 11 帧并启用 offload。不同运行时或硬件可能产生数值差异。
+Each process loads the model separately and writes `outputs/<scene>.mp4`. Running the same scene again overwrites its output.
 
-## 5. 自定义输入
+The demos use `chunk_flow_euler` with 60 steps, CFG 5, flow shift 8, seed 42, and 3 latent frames per block. The Refiner uses sink size 1, seed 42, a KV cache of up to 11 frames, and offloading. Results may vary across hardware and runtime versions.
 
-使用同名 PNG、TXT、NPZ 替换下面的路径。PNG 为 1280×704，TXT 为英文提示词，NPZ 的 `c2w` 为相机到世界的变换矩阵 (N,4,4)，`intrinsics` 为 (N,4)，每行按像素排列为 fx、fy、cx、cy。N 满足 8k+1，另需符合运行时的长度限制。使用自定义参数时不传 `--demo`，省略 `--refiner-root` 则仅运行基础模型。
+## 5. Use custom inputs
+
+Pass `--image`, `--camera`, and `--prompt` together. Omit `--refiner-root` to run only the base model. Use the following example with your own files in place of the Waterfall inputs.
 
 ```bash
 python inference.py --image scene_inputs/waterfall.png \
@@ -96,25 +106,34 @@ python inference.py --image scene_inputs/waterfall.png \
   --refiner-root models/SANA-WM_bidirectional/refiner --output outputs/custom.mp4
 ```
 
-## 6. SANA-WM-Bench 官方评测
+| Input | Format |
+|---|---|
+| First frame | 1280 × 704 RGB PNG |
+| Prompt | English text, supplied directly or read from a TXT file |
+| Camera poses | NPZ field `c2w`, shape `(N, 4, 4)`, camera-to-world transforms |
+| Intrinsics | NPZ field `intrinsics`, shape `(N, 4)`, each row in pixel units ordered as `fx, fy, cx, cy` |
 
-[完整评测指南](EVALUATION.md) 包含官方数据集下载、环境安装、分卡生成、帧对齐和指标说明。Simple 和 Hard 各 80 条，每条 960 帧、16 FPS、60 秒。完成指南中的环境与数据准备后，在对应环境中运行以下命令。已有符合要求的成片可跳过生成。
+Choose N = 8k + 1 with k ≥ 1, within the sequence length supported by your runtime.
+
+## 6. Evaluate on SANA-WM-Bench
+
+Follow the [evaluation guide](EVALUATION.md) to download the official dataset and install the evaluation dependencies. Simple and Hard each contain 80 videos of 960 frames at 16 fps (60 seconds). If you already have the required videos, skip generation.
 
 ```bash
-# 生成环境
+# Generation environment
 python benchmark.py generate --split simple
 python benchmark.py generate --split hard
 
-# 评测环境
+# Evaluation environment
 python benchmark.py evaluate --split simple
 python benchmark.py evaluate --split hard
 ```
 
-结果分别写入 `outputs/official/eval/simple_60s/worldstate.json` 和 `outputs/official/eval/hard_60s/worldstate.json`。
+The evaluator writes separate summaries to `outputs/official/eval/simple_60s/worldstate.json` and `outputs/official/eval/hard_60s/worldstate.json`.
 
-## 📚 引用
+## Citation
 
-如果我们的工作对您的研究有所帮助，欢迎引用[我们的论文](https://arxiv.org/abs/2612.34122)。
+If you use WorldState in your research, please cite [our paper](https://arxiv.org/abs/2612.34122).
 
 ```bibtex
 @misc{nie2026worldstatescalableimplicitmemory,
